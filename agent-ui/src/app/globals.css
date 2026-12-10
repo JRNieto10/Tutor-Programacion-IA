@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-border-default: 139, 92, 246, 0.18;
+    --scrollbar-width: 0.4rem;
+  }
+}
+
+body {
+  background: #f7f3ff;
+  color: #40315f;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+*::-webkit-scrollbar {
+  width: var(--scrollbar-width);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #c5b2ef;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Paleta lavanda para el tutor */
+.bg-background {
+  background-color: #f7f3ff !important;
+}
+
+.bg-background\/80 {
+  background-color: #f7f3ff !important;
+}
+
+.bg-primary {
+  background-color: #8056cc !important;
+}
+
+.text-primary {
+  color: #8056cc !important;
+}
+
+.border-primary {
+  border-color: #b69be9 !important;
+}
+
+.bg-accent {
+  background-color: #eee5ff !important;
+}
+
+.text-secondary {
+  color: #625477 !important;
+}
+
+button {
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  filter: brightness(1.05);
+}

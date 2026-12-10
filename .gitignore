@@ -1,0 +1,47 @@
+# Variables de entorno y contraseñas
+.env
+.env.*
+!.env.example
+
+# Entorno virtual de Python
+.venv/
+venv/
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Bases de datos SQLite anteriores
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Archivos temporales
+*.log
+*.tmp
+
+# Archivos de configuracion local
+.vscode/
+
+# Documentos subidos por estudiantes
+uploads/
+
+# Dependencias del frontend
+node_modules/
+.svelte-kit/
+build/
+dist/
+
+# Copias antiguas del backend
+backend copy*.py
+
+# Archivos generados por Next.js
+.next/
+out/
+*.tsbuildinfo
+
+# Copias de respaldo del código
+*.respaldo.txt
+*.estable.txt

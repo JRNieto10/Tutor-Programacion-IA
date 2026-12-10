@@ -1,0 +1,246 @@
+
+TEMA: INTRODUCCION A PYTHON
+Python es un lenguaje de programacion de alto nivel, interpretado y de proposito general.
+Se caracteriza por su sintaxis sencilla y legible.
+Permite desarrollar aplicaciones, automatizar tareas, analizar datos y trabajar con inteligencia artificial.
+Ejemplo:
+print("Hola, mundo")
+
+
+TEMA: VARIABLES EN PYTHON
+Una variable permite almacenar informacion que puede utilizarse durante la ejecucion de un programa.
+En Python no es necesario declarar previamente el tipo de dato.
+Ejemplo:
+nombre = "Ana"
+edad = 20
+promedio = 8.5
+print(nombre, edad, promedio)
+
+
+TEMA: TIPOS DE DATOS
+Python dispone de diferentes tipos de datos.
+int: numeros enteros.
+float: numeros decimales.
+str: cadenas de texto.
+bool: valores True y False.
+Ejemplo:
+edad = 20
+precio = 15.50
+nombre = "Carlos"
+aprobado = True
+print(type(edad))
+
+
+TEMA: ENTRADA Y SALIDA DE DATOS
+La funcion print() muestra informacion en pantalla.
+La funcion input() permite recibir datos del usuario.
+input() devuelve una cadena de texto.
+Para trabajar con numeros se pueden utilizar int() y float().
+Ejemplo:
+nombre = input("Ingrese su nombre: ")
+edad = int(input("Ingrese su edad: "))
+print("Hola", nombre)
+print("Edad:", edad)
+
+
+TEMA: OPERADORES EN PYTHON
+Los operadores permiten realizar calculos y comparaciones.
+Aritmeticos: +, -, *, /, //, %, **.
+Comparacion: ==, !=, >, <, >=, <=.
+Logicos: and, or, not.
+Ejemplo:
+a = 10
+b = 3
+print(a + b)
+print(a % b)
+print(a > b)
+
+
+TEMA: CONDICIONALES IF ELIF ELSE
+Las estructuras condicionales permiten tomar decisiones.
+if evalua una condicion.
+elif comprueba otra condicion.
+else se ejecuta cuando las condiciones anteriores son falsas.
+Ejemplo:
+nota = 8
+if nota >= 7:
+    print("Aprobado")
+else:
+    print("Reprobado")
+
+
+TEMA: BUCLE FOR
+El bucle for permite recorrer elementos de una secuencia.
+Tambien puede utilizarse con range() para repetir instrucciones.
+Ejemplo:
+for numero in range(1, 6):
+    print(numero)
+Este programa muestra los numeros del 1 al 5.
+
+
+TEMA: BUCLE WHILE
+El bucle while repite instrucciones mientras una condicion sea verdadera.
+Es importante actualizar las variables de control para evitar ciclos infinitos.
+Ejemplo:
+contador = 1
+while contador <= 5:
+    print(contador)
+    contador += 1
+
+
+TEMA: BREAK CONTINUE Y PASS
+break termina inmediatamente un bucle.
+continue salta a la siguiente iteracion.
+pass es una instruccion que no realiza ninguna accion.
+Ejemplo:
+for numero in range(1, 6):
+    if numero == 3:
+        continue
+    print(numero)
+
+
+TEMA: LISTAS EN PYTHON
+Una lista es una coleccion ordenada y modificable.
+Permite almacenar diferentes elementos y acceder a ellos mediante indices.
+Los indices comienzan en cero.
+Ejemplo:
+numeros = [10, 20, 30]
+print(numeros[0])
+numeros.append(40)
+numeros.remove(20)
+print(numeros)
+
+
+TEMA: TUPLAS EN PYTHON
+Una tupla es una coleccion ordenada e inmutable.
+Sus elementos pueden consultarse mediante indices, pero no modificarse directamente.
+Ejemplo:
+colores = ("rojo", "azul", "verde")
+print(colores[1])
+print(len(colores))
+
+
+TEMA: DICCIONARIOS EN PYTHON
+Un diccionario almacena informacion mediante pares de clave y valor.
+Las claves permiten consultar los datos directamente.
+Ejemplo:
+estudiante = {
+    "nombre": "Ana",
+    "edad": 20,
+    "carrera": "Software"
+}
+print(estudiante["nombre"])
+estudiante["edad"] = 21
+print(estudiante)
+
+
+TEMA: CONJUNTOS EN PYTHON
+Un conjunto o set almacena elementos unicos.
+No permite elementos duplicados y no utiliza indices para acceder a sus elementos.
+Ejemplo:
+nombres = {"Ana", "Pedro", "Ana"}
+print(nombres)
+nombres.add("Luis")
+print(nombres)
+
+
+TEMA: FUNCIONES EN PYTHON
+Una funcion es un bloque de codigo reutilizable.
+Se define utilizando la palabra reservada def.
+Permite organizar el programa y evitar instrucciones repetidas.
+Ejemplo:
+def saludar():
+    print("Hola, estudiante")
+
+saludar()
+
+
+TEMA: PARAMETROS Y ARGUMENTOS
+Los parametros son variables definidas en una funcion.
+Los argumentos son los valores enviados al llamar a esa funcion.
+Ejemplo:
+def saludar(nombre):
+    print("Hola", nombre)
+
+saludar("Carlos")
+
+
+TEMA: RETURN EN FUNCIONES
+La instruccion return permite devolver un resultado desde una funcion.
+Una funcion que solamente utiliza print() muestra informacion, pero no devuelve ese valor.
+Ejemplo:
+def sumar(a, b):
+    return a + b
+
+resultado = sumar(5, 3)
+print(resultado)
+
+
+TEMA: LISTAS POR COMPRENSION
+La comprension de listas permite crear listas mediante expresiones compactas.
+Tambien permite incorporar condiciones.
+Ejemplo:
+numeros = [1, 2, 3, 4, 5]
+cuadrados = [n ** 2 for n in numeros]
+pares = [n for n in numeros if n % 2 == 0]
+print(cuadrados)
+print(pares)
+
+
+TEMA: MATRICES EN PYTHON
+Una matriz puede representarse mediante una lista de listas.
+Cada lista interna representa una fila.
+Para recorrer sus elementos se pueden utilizar bucles anidados.
+Ejemplo:
+matriz = [
+    [1, 2, 3],
+    [4, 5, 6]
+]
+for fila in matriz:
+    for elemento in fila:
+        print(elemento)
+
+
+TEMA: MANEJO DE EXCEPCIONES
+Las excepciones permiten controlar errores durante la ejecucion.
+try contiene instrucciones que pueden producir errores.
+except permite manejar una excepcion especifica.
+Ejemplo:
+try:
+    edad = int(input("Ingrese su edad: "))
+    print(edad)
+except ValueError:
+    print("Debe ingresar un numero entero")
+
+
+TEMA: MODULOS EN PYTHON
+Un modulo es un archivo que contiene funciones, clases o variables reutilizables.
+La instruccion import permite utilizar modulos.
+Python incluye modulos como math, random y datetime.
+Ejemplo:
+import math
+print(math.sqrt(25))
+
+
+TEMA: RECURSIVIDAD EN PYTHON
+La recursividad ocurre cuando una funcion se llama a si misma.
+Una funcion recursiva necesita un caso base para detener las llamadas.
+Ejemplo:
+def factorial(n):
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(5))
+Este ejemplo calcula el factorial de un entero no negativo.
+
+
+TEMA: ORDENAMIENTO DE LISTAS
+Python permite ordenar listas utilizando sort() o sorted().
+sort() modifica la lista original.
+sorted() devuelve una nueva lista ordenada.
+Ejemplo:
+numeros = [8, 3, 10, 1]
+ordenados = sorted(numeros)
+print(ordenados)
+print(numeros)

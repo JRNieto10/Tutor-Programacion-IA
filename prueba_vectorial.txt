@@ -1,0 +1,19 @@
+PROYECTO EDUCATIVO PYTHON FÉNIX
+
+El proyecto Fénix es una plataforma educativa diseñada para enseñar programación estructurada con Python a estudiantes universitarios.
+
+El código de identificación del proyecto es FENIX-5294.
+
+El presupuesto asignado para su desarrollo es de 3650 dólares.
+
+La plataforma está destinada a 180 estudiantes.
+
+Los temas principales son variables, condicionales, bucles, listas, diccionarios y funciones.
+
+El sistema utiliza Python como lenguaje de programación y PostgreSQL como base de datos.
+
+La duración estimada del proyecto es de 14 semanas.
+
+La responsable del proyecto es Laura Mendoza.
+
+El objetivo principal es mejorar el aprendizaje de programación mediante ejercicios prácticos y explicaciones sencillas.
