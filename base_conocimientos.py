@@ -24,29 +24,10 @@ load_dotenv(CARPETA / ".env")
 # CONEXION A POSTGRESQL
 # ==========================================
 
+from conexion_db import conectar_db
+
 def conectar_postgresql():
-    configuracion = {
-        "host": os.getenv("PGHOST", "localhost"),
-        "port": int(os.getenv("PGPORT", "5432")),
-        "dbname": os.getenv(
-            "PGDATABASE",
-            "tutor_python_db"
-        ),
-        "user": os.getenv(
-            "PGUSER",
-            "tutor_python"
-        ),
-        "password": os.getenv("PGPASSWORD"),
-        "connect_timeout": 5
-    }
-
-    if not configuracion["password"]:
-        raise ValueError(
-            "Falta PGPASSWORD en el archivo .env"
-        )
-
-    return psycopg.connect(**configuracion)
-
+    return conectar_db()
 
 # ==========================================
 # NORMALIZAR TEXTO

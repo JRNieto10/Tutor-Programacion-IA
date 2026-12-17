@@ -45,3 +45,9 @@ out/
 # Copias de respaldo del código
 *.respaldo.txt
 *.estable.txt
+.env.*
+!.env.example
+.next/
+node_modules/
+__pycache__/
+.venv/

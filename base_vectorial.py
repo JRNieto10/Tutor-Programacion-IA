@@ -1,4 +1,6 @@
-import requests
+import os
+from conexion_db import conectar_db
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 import numpy as np
 
 from pgvector.psycopg import register_vector
@@ -6,7 +8,7 @@ from pgvector.psycopg import register_vector
 
 TAMANO_FRAGMENTO = 1000
 SUPERPOSICION = 200
-MODELO = "nomic-embed-text"
+MODELO = os.getenv("GEMINI_EMBEDDING_MODELO", "models/gemini-embedding-001")
 DIMENSIONES = 768
 
 
@@ -31,30 +33,17 @@ def dividir_texto(texto):
 
 
 def generar_embeddings(textos, prefijo):
-    respuesta = requests.post(
-        "http://127.0.0.1:11434/api/embed",
-        json={
-            "model": MODELO,
-            "input": [prefijo + texto for texto in textos],
-            "truncate": False
-        },
-        timeout=120
-    )
-
-    respuesta.raise_for_status()
-
-    embeddings = np.asarray(
-        respuesta.json()["embeddings"],
-        dtype=np.float32
-    )
-
-    if embeddings.shape != (len(textos), DIMENSIONES):
-        raise ValueError("Dimensiones de embeddings incorrectas.")
-
-    if not np.isfinite(embeddings).all():
-        raise ValueError("Los embeddings contienen valores incorrectos.")
-
-    return embeddings
+    modelo = GoogleGenerativeAIEmbeddings(model=MODELO, google_api_key=os.environ['GOOGLE_API_KEY'])
+    if prefijo == 'search_document: ':
+        datos = modelo.embed_documents(textos, task_type='RETRIEVAL_DOCUMENT', output_dimensionality=DIMENSIONES)
+    elif prefijo == 'search_query: ':
+        datos = [modelo.embed_query(t, task_type='RETRIEVAL_QUERY', output_dimensionality=DIMENSIONES) for t in textos]
+    else:
+        raise ValueError('Tipo de embedding invalido')
+    vectores = np.asarray(datos, dtype=np.float32)
+    if vectores.shape != (len(textos), DIMENSIONES) or not np.isfinite(vectores).all():
+        raise ValueError('Embeddings invalidos')
+    return vectores
 
 
 def guardar_fragmentos(conexion, archivo_id, usuario, texto):

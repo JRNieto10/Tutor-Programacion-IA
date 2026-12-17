@@ -14,26 +14,14 @@ const temas = [
   { icono: '🤖', nombre: 'Inteligencia artificial', descripcion: 'Conceptos y aplicaciones' }
 ]
 
-const API_URL = 'http://localhost:7777'
+const API_URL = '/api/backend'
 const AGENTE = 'tutor-programacion'
 const CLAVE_SESION = 'tutor_python_token'
 
-type Ejecucion = {
-  run_input?: unknown
-  content?: unknown
-  created_at: number
-  tools?: ChatMessage['tool_calls']
-  extra_data?: ChatMessage['extra_data']
-  images?: ChatMessage['images']
-  videos?: ChatMessage['videos']
-  audio?: ChatMessage['audio']
-  response_audio?: ChatMessage['response_audio']
-}
-
-function texto(valor: unknown): string {
-  if (typeof valor === 'string') return valor
-  if (valor == null) return ''
-  return JSON.stringify(valor) ?? ''
+function mensajesGuardados(datos: unknown): ChatMessage[] {
+  const mensajes = (datos as { mensajes?: unknown })?.mensajes
+  if (!Array.isArray(mensajes)) throw new Error('Formato de conversación no válido.')
+  return mensajes.filter(m => (m.role === 'user' || m.role === 'agent') && typeof m.content === 'string').map(m => ({ role: m.role, content: m.content, created_at: Math.floor(Date.now() / 1000) }))
 }
 
 function TutorPage() {
@@ -96,13 +84,7 @@ function TutorPage() {
         if (id) {
           try {
             const runs: unknown = await getSessionAPI(API_URL, 'agent', id, undefined, token)
-            if (!Array.isArray(runs)) throw new Error('Formato no válido.')
-            mensajes = (runs as Ejecucion[]).flatMap((run): ChatMessage[] => [
-              { role: 'user', content: texto(run.run_input), created_at: run.created_at },
-              { role: 'agent', content: texto(run.content), created_at: run.created_at,
-                tool_calls: run.tools, extra_data: run.extra_data, images: run.images,
-                videos: run.videos, audio: run.audio, response_audio: run.response_audio }
-            ])
+            mensajes = mensajesGuardados(runs)
           } catch {
             if (vigente) await setSessionId(null)
           }
@@ -229,13 +211,7 @@ function TutorPage() {
     setErrorHistorial('')
     try {
       const datos: unknown = await getSessionAPI(API_URL, 'agent', id, undefined, authToken)
-      if (!Array.isArray(datos)) throw new Error('Formato de conversación no válido.')
-      const mensajes: ChatMessage[] = (datos as Ejecucion[]).flatMap((run) => [
-        { role: 'user', content: texto(run.run_input), created_at: run.created_at },
-        { role: 'agent', content: texto(run.content), created_at: run.created_at,
-          tool_calls: run.tools, extra_data: run.extra_data, images: run.images,
-          videos: run.videos, audio: run.audio, response_audio: run.response_audio }
-      ])
+      const mensajes = mensajesGuardados(datos)
       if (useStore.getState().authToken !== authToken) return
       await setSessionId(id)
       setMessages(mensajes)

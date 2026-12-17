@@ -1,116 +1,48 @@
-Tutor de Programación IA
-Práctica #2 — Universidad Laica Eloy Alfaro de Manabí (ULEAM).
-Asistente educativo especializado en programación estructurada con Python, desarrollado con Agno y AgentOS, una interfaz personalizada y almacenamiento persistente en PostgreSQL con PgVector.
-Funcionalidades
-Registro e inicio de sesión de estudiantes.
-Contraseñas protegidas mediante PBKDF2 y sesiones autenticadas mediante tokens.
-Creación, consulta, renombrado y eliminación de conversaciones.
-Historial persistente y separación de información por usuario.
-Carga de documentos PDF, DOCX, TXT, PY y CSV (máximo 5 MB).
-Recuperación semántica de fragmentos mediante PgVector.
-Base de conocimientos de Python, búsqueda web y web scraping.
-Tecnologías
-Python, FastAPI, Agno, AgentOS, Ollama, Next.js, TypeScript, PostgreSQL 18 y PgVector 0.8.1. Se utilizan los modelos `qwen2.5:1.5b` y `nomic-embed-text`.
-Instalación en Windows
-1. Obtener el proyecto
+# Tutor de Programación IA — Práctica 3
+Tutor universitario de Python, con interfaz lila Next.js/React/TypeScript, LangChain y Gemini.
+
+## Arquitectura
+Navegador → Next.js (proxy HTTP/SSE) → FastAPI → agente LangChain (`create_agent`) → Gemini, DDGS, scraping autorizado y PostgreSQL/Supabase. PostgresSaver guarda el estado por `thread_id` (usuario + conversación). La base propia `conocimientos/python_basico.txt` se carga en PostgreSQL; los documentos adjuntos se indexan con pgvector.
+
+## Instalación local (PowerShell)
+Usar Python 3.13 y Node 22 o 24 con pnpm. Crear un proyecto Supabase **nuevo**, obtener los datos del Session Pooler (puerto 5432), y una clave de Google AI Studio. No reutilizar la base de PC1 ni la de Agno.
+
 ```powershell
-git clone https://github.com/JRNieto10/Tutor-Programacion-IA.git
-cd Tutor-Programacion-IA
-py -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python -m pip check
-```
-2. Preparar Ollama
-Instalar Ollama y mantener su servicio activo.
-```powershell
-ollama pull qwen2.5:1.5b
-ollama pull nomic-embed-text
-ollama list
-```
-3. Preparar PostgreSQL
-Instalar PostgreSQL 18 y una versión compatible de PgVector. Referencia: https://github.com/pgvector/pgvector
-En el entorno utilizado se instaló PgVector 0.8.1 mediante una biblioteca compilada en otro equipo con PostgreSQL 18.4 de 64 bits. Los binarios no forman parte de este repositorio.
-Crear el usuario `tutor_python` con una contraseña propia y la base `tutor_python_db` desde pgAdmin. Configurar los permisos de acceso y creación en el esquema `public`, así como los permisos necesarios para las tablas de Agno.
-Conectarse a `tutor_python_db` como administrador y ejecutar:
-```sql
-CREATE EXTENSION IF NOT EXISTS vector;
-GRANT USAGE, CREATE ON SCHEMA public TO tutor_python;
-```
-Copiar la plantilla de configuración:
-```powershell
 Copy-Item .env.example .env
 ```
-Editar `.env` con los datos locales:
-```ini
-PGHOST=localhost
-PGPORT=5432
-PGDATABASE=tutor_python_db
-PGUSER=tutor_python
-PGPASSWORD=TU_CONTRASENA
-```
-La instalación requiere preparar las tablas de usuarios, conocimientos, archivos, conversaciones y sesiones/ejecuciones de Agno. El esquema utilizado incluye `public.usuarios`, `public.conocimientos`, `public.sesiones_autenticacion`, `public.archivos_estudiantes`, `public.chats_estudiantes`, `public.fragmentos_documentos`, `ai.agno_sessions` y `ai.agno_runs`. La preparación completa de una base vacía todavía requiere configuración manual; no se incluye un instalador automático validado.
-Una vez creada `public.archivos_estudiantes` con su clave primaria UUID, crear la tabla vectorial:
-```sql
-CREATE TABLE IF NOT EXISTS public.fragmentos_documentos (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    archivo_id UUID NOT NULL REFERENCES public.archivos_estudiantes(id) ON DELETE CASCADE,
-    usuario VARCHAR(150) NOT NULL,
-    numero_fragmento INTEGER NOT NULL,
-    contenido TEXT NOT NULL,
-    embedding VECTOR(768) NOT NULL,
-    UNIQUE (archivo_id, numero_fragmento)
-);
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.fragmentos_documentos TO tutor_python;
-GRANT USAGE, SELECT ON SEQUENCE public.fragmentos_documentos_id_seq TO tutor_python;
-```
-Ejecución
-Terminal 1, desde la raíz del proyecto con el entorno virtual activo:
+Completar `.env` con PG_HOST, PG_PORT, PG_DATABASE, PG_USER, PG_PASSWORD, PG_SSLMODE, GOOGLE_API_KEY, GEMINI_MODELO y GEMINI_EMBEDDING_MODELO. No publicar valores reales. El modelo y las versiones fijadas corresponden a la configuración usada en PC1; verificar disponibilidad con la cuenta nueva.
+
 ```powershell
+python instalar_base_datos.py
 python backend.py
 ```
-Backend: http://localhost:7777
-Documentación REST: http://localhost:7777/docs
-Terminal 2, desde la raíz del proyecto:
+El instalador ejecuta `instalar.sql`, prepara PostgresSaver, restringe tablas y carga los conocimientos. Alternativamente ejecutar `instalar.sql` en SQL Editor de Supabase y después el instalador. Swagger: http://localhost:7777/docs.
+
+En otra terminal:
 ```powershell
 cd agent-ui
-npm install
-npm run dev
+corepack enable
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm dev
 ```
-Interfaz: http://localhost:3000 (o el puerto indicado por Next.js).
-API REST
-Método	Ruta	Función
-POST	`/auth/register`	Registrar usuario
-POST	`/auth/login`	Iniciar sesión
-GET	`/auth/me`	Consultar identidad autenticada
-POST	`/auth/logout`	Cerrar sesión
-GET	`/chats`	Listar conversaciones propias
-GET	`/chats/{sesion}`	Consultar mensajes
-PATCH	`/chats/{sesion}`	Renombrar conversación
-DELETE	`/chats/{sesion}`	Eliminar conversación
-POST	`/archivos/subir`	Cargar e indexar documento
-GET	`/archivos/contenido/{identificador}`	Consultar contenido propio
-POST	`/agents/tutor-programacion/runs`	Ejecutar agente
-Las rutas privadas requieren un token Bearer válido.
-Configuración vectorial
-Parámetro	Valor
-Modelo	nomic-embed-text
-Dimensiones	768
-Tamaño de fragmento	1000 caracteres
-Superposición configurada	200 caracteres
-Recuperación	Hasta 3 fragmentos
-Métrica	Distancia del coseno
-Al cargar un documento se extrae su texto, se divide en fragmentos y se generan embeddings. Los fragmentos se almacenan en PostgreSQL y se recuperan según su similitud con la pregunta y el propietario autenticado.
-Pruebas realizadas
-Registro, inicio de sesión, historial, renombrado y eliminación de conversaciones.
-Carga de `prueba_vectorial.txt`: un fragmento de 744 caracteres y 768 dimensiones.
-Recuperación del código FENIX-5294 y presupuesto de 3650 dólares después de reiniciar el backend, sin volver a adjuntar el documento.
-Carga de `prueba_chunking.txt`: seis fragmentos, todos de 768 dimensiones; cinco pares consecutivos con superposición comprobada.
-Aislamiento de documentos entre usuarios desde la interfaz y mediante la función de recuperación.
-Búsqueda web, scraping y consulta de conocimientos tradicionales.
-Seguridad REST: HTTP 401 sin token o con token inválido; HTTP 404 al consultar, renombrar o eliminar conversaciones ajenas.
-Limitaciones y pendientes
-La instalación completa desde una base vacía no fue validada en la PC 2. Los documentos cargados antes de incorporar PgVector no se indexan automáticamente. El modelo puede producir respuestas imprecisas, por lo que se recomienda contrastarlas con los documentos y fuentes originales.
-Créditos
-Proyecto académico basado en Agno (https://www.agno.com/) y su interfaz Agent UI de código abierto, personalizada para el Tutor de Programación Python. Se conservan los avisos de licencia de los componentes originales.
-Repositorio: https://github.com/JRNieto10/Tutor-Programacion-IA
+Abrir http://localhost:3000. El proxy usa BACKEND_URL del servidor Next.js (por defecto http://127.0.0.1:7777).
+
+## RAG
+Fragmentos de 1000 caracteres y solapamiento de 200 para conservar contexto entre límites y limitar el texto recuperado. Embeddings Gemini de 768 dimensiones, lotes de 16, hasta 3 resultados por similitud coseno, filtrados por propietario tanto del documento como del fragmento. Se cita archivo y número de fragmento. Formatos PDF, DOCX, TXT, PY, CSV; máximo 5 MB y 12000 caracteres extraídos. Se conserva el texto extraído, no el archivo binario original.
+
+## Seguridad
+PBKDF2 con salt, tokens de 8 horas en memoria, comprobación de propiedad en backend, SQL parametrizado, RLS y revocación de acceso directo a tablas, proxy de rutas permitidas, scraping HTTPS de dominios oficiales Python/PyPI sin redirecciones. El prompt trata contenido recuperado como datos y prohíbe enviar datos privados a búsquedas web; no es una garantía absoluta contra inyección. Gemini recibe consultas y fragmentos: utilizar datos ficticios o no confidenciales.
+
+## Pruebas pendientes en PC2
+Registrar dos cuentas; probar listas, funciones y diccionarios; pedir búsqueda web sobre Python y resumen de https://www.python.org/; adjuntar `prueba_vectorial.txt` y consultar código FENIX-5294, presupuesto 3650 dólares y responsable Laura Mendoza, con fuente; abrir historial tras F5 y reiniciar backend; comprobar aislamiento y rechazo de rutas sin token. Probar renombrado y eliminación. `python -m unittest discover -s pruebas` ejecuta pruebas estáticas de lógica sin servicios externos.
+
+## Render
+Backend: Python, raíz del repositorio, build `pip install -r requirements.txt`, start `python backend.py`, PYTHON_VERSION=3.13.16 y variables de `.env` configuradas en Render. Frontend: Node, root `agent-ui`, build `corepack enable && pnpm install --frozen-lockfile && pnpm build`, start `pnpm start --hostname 0.0.0.0`, BACKEND_URL con URL pública del backend. Configurar Node 22/24. Añadir URLs reales tras despliegue.
+
+## Límites
+Cuotas de Gemini, arranque en frío de Render, latencia de herramientas externas y posibles alucinaciones. Los tokens se invalidan al reiniciar, pero los textos indexados y las conversaciones permanecen en Supabase. No se han medido costos ni latencia de PC2. La instalación y despliegue reales requieren credenciales y pruebas posteriores.

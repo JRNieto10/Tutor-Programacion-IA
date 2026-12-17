@@ -2,6 +2,7 @@ export const constructEndpointUrl = (
   value: string | null | undefined
 ): string => {
   if (!value) return ''
+  if (value === '/api/backend') return value
 
   if (value.startsWith('http://') || value.startsWith('https://')) {
     return decodeURIComponent(value)

@@ -144,9 +144,7 @@ const useAIChatStreamHandler = () => {
 
         let RunUrl: string | null = null
 
-        if (mode === 'team' && teamId) {
-          RunUrl = APIRoutes.TeamRun(endpointUrl, teamId)
-        } else if (mode === 'agent' && agentId) {
+        if (mode === 'agent' && agentId === 'tutor-programacion') {
           RunUrl = APIRoutes.AgentRun(endpointUrl).replace(
             '{agent_id}',
             agentId

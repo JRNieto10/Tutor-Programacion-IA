@@ -11,7 +11,7 @@ import useAIChatStreamHandler from '@/hooks/useAIStreamHandler'
 import { useQueryState } from 'nuqs'
 import Icon from '@/components/ui/icon'
 
-const API_URL = 'http://localhost:7777'
+const API_URL = '/api/backend'
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024
 
