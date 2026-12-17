@@ -547,4 +547,5 @@ def eliminar_chat(sesion: str, request: Request):
 
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=7777)
+    puerto = int(os.getenv("PORT", "7777"))
+    uvicorn.run(app, host="0.0.0.0", port=puerto)
